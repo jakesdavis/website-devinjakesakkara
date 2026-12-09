@@ -1,0 +1,27 @@
+{
+  "name": "website-devinjakesakkara",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node scripts/build.mjs",
+    "start": "npx serve ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jakesdavis/website-devinjakesakkara.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/jakesdavis/website-devinjakesakkara/issues"
+  },
+  "homepage": "https://github.com/jakesdavis/website-devinjakesakkara#readme",
+  "devDependencies": {
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6"
+  }
+}
