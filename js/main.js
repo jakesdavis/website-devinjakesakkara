@@ -69,15 +69,61 @@
   const animated = !reduceMotion;
   if (animated) root.classList.add('anim');
 
+  /* Progress rail: top, details, photos */
+  const rail = $('rail');
+  const railDots = [...rail.querySelectorAll('button')];
+  const gallerySection = document.querySelector('.gallery');
+  let stops = [0, 1, 2];
+  const pageTop = (el) => el.getBoundingClientRect().top + scrollY;
+
+  function measureRail() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const details = Math.max(1, animated ? pageTop(stage) + vh * 1.25 : pageTop(stage));
+    const photos = Math.max(details + 1, Math.min(maxScroll, pageTop(gallerySection) - innerHeight * 0.15));
+    stops = [0, details, photos];
+  }
+
+  function renderRail(y) {
+    const [, details, photos] = stops;
+    const f = y <= details
+      ? 0.5 * clamp(y / details)
+      : 0.5 + 0.5 * clamp((y - details) / (photos - details));
+    rail.style.setProperty('--p', f);
+    railDots.forEach((d, i) => {
+      d.classList.toggle('on', f >= i * 0.5 - 0.001);
+      if (f >= i * 0.5 - 0.001 && (i === 2 || f < (i + 1) * 0.5 - 0.001)) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+  }
+
+  railDots.forEach((d, i) => d.addEventListener('click', () => {
+    scrollTo({ top: stops[i], behavior: reduceMotion ? 'auto' : 'smooth' });
+  }));
+
+  /* Floating button: visible once the card is open, until the photos come into view */
+  const cta = $('cta');
+  cta.addEventListener('click', () => {
+    gallerySection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+
+  function renderCta(y) {
+    cta.classList.toggle('show', y >= stops[1] && y < stops[2]);
+  }
+
   function measure() {
     vh = pin.clientHeight || innerHeight;
-    if (!animated) return;
-    openH = Math.max(320, Math.min(vh - rollerH * 2 - 32, 820));
-    root.style.setProperty('--open-h', openH + 'px');
-    overflow = Math.max(0, content.offsetHeight - openH);
-    dist = vh * 1.3 + overflow + vh * 0.25;
-    stage.style.height = vh + dist + 'px';
-    stageTop = stage.getBoundingClientRect().top + scrollY;
+    if (animated) {
+      // Room under the opened scroll so the button never covers its bottom roller
+      const ctaSpace = vh < 600 ? 48 : 56;
+      root.style.setProperty('--cta-space', ctaSpace + 'px');
+      openH = Math.max(320, Math.min(vh - rollerH * 2 - 32 - ctaSpace, 820));
+      root.style.setProperty('--open-h', openH + 'px');
+      overflow = Math.max(0, content.offsetHeight - openH);
+      dist = vh * 1.3 + overflow + vh * 0.25;
+      stage.style.height = vh + dist + 'px';
+      stageTop = stage.getBoundingClientRect().top + scrollY;
+    }
+    measureRail();
   }
 
   function render() {
@@ -89,6 +135,8 @@
         el.style.transform = `translate3d(0,${-((y * speed) % vpx)}px,0)`;
       });
     }
+    renderRail(y);
+    renderCta(y);
     if (!animated) return;
 
     const s = clamp(y - stageTop, 0, dist);

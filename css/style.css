@@ -1,5 +1,8 @@
-/* Palette: exactly three colours. Every tint below is one of these with transparency. */
+/* Palette: the parchment, seal and accents use cream, rose-peach and caramel.
+   The page background is built from white, off-white and cream. */
 :root {
+  --white: #FFFFFF;
+  --offwhite: #FAF7F2;
   --cream: #FBEBD2;
   --peach: #EBB5A0;
   --caramel: #8A5A3C;
@@ -21,7 +24,7 @@ html { scroll-behavior: auto; }
 
 body {
   margin: 0;
-  background: var(--cream);
+  background: var(--offwhite);
   color: var(--caramel);
   font-family: var(--font-body);
   font-size: 1.15rem;
@@ -43,9 +46,10 @@ a { color: inherit; }
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 80% 55% at 50% 0%, rgb(var(--peach-rgb) / .55), transparent 70%),
-    linear-gradient(180deg, var(--cream) 0%, rgb(var(--peach-rgb) / .35) 100%),
-    var(--cream);
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgb(var(--cream-rgb) / .9), transparent 75%),
+    radial-gradient(ellipse 75% 50% at 50% 100%, var(--white), transparent 75%),
+    linear-gradient(180deg, rgb(var(--cream-rgb) / .75) 0%, var(--offwhite) 50%, var(--white) 100%),
+    var(--offwhite);
 }
 .layer {
   position: absolute;
@@ -58,19 +62,20 @@ a { color: inherit; }
 .layer > * { position: absolute; }
 
 .star {
-  background: var(--peach);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  background: var(--cream);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
   animation: twinkle 4s ease-in-out infinite;
 }
-.star.dark { background: var(--caramel); }
+.star.dark, .dot.dark { background: var(--white); }
 .dot {
   border-radius: 50%;
-  background: var(--caramel);
+  background: var(--cream);
+  box-shadow: 0 0 8px 2px rgb(var(--cream-rgb) / .9);
   animation: twinkle 5s ease-in-out infinite;
 }
 .cloud {
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(var(--peach-rgb) / .55), rgb(var(--peach-rgb) / 0));
+  background: radial-gradient(closest-side, rgb(var(--cream-rgb) / .85), rgb(var(--cream-rgb) / 0));
 }
 @keyframes twinkle {
   0%, 100% { opacity: var(--o, .6); transform: scale(1); }
@@ -238,6 +243,7 @@ a { color: inherit; }
   padding: 0;
   overflow: hidden;
 }
+.anim .pin { padding-bottom: var(--cta-space, 0px); }
 .anim .scroll { z-index: 2; }
 .anim .parchment { height: 0; }
 .anim .window {
@@ -429,12 +435,99 @@ a { color: inherit; }
   .polaroid { padding: 12px 12px 46px; }
 }
 
+/* ---------- Floating "Photos of Devin" button ---------- */
+.cta {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  z-index: 21;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px 10px 22px;
+  border: 2px solid var(--caramel);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--caramel);
+  font-family: var(--font-label);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgb(var(--caramel-rgb) / .28);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 24px);
+  transition: opacity .35s ease, transform .35s ease, visibility .35s, background .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cta.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.cta:hover { background: var(--white); }
+.cta i {
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--caramel);
+  border-bottom: 2px solid var(--caramel);
+  transform: rotate(45deg);
+  animation: bob 1.6s ease-in-out infinite;
+}
+
+/* ---------- Progress rail ---------- */
+.rail {
+  --p: 0;
+  position: fixed;
+  z-index: 20;
+  right: 10px;
+  top: 50%;
+  height: 150px;
+  margin-top: -75px;
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+.rail::before, .rail::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  top: 7px;
+  border-radius: 1px;
+}
+.rail::before { bottom: 7px; background: rgb(var(--caramel-rgb) / .28); }
+.rail::after { height: calc((100% - 14px) * var(--p)); background: var(--caramel); }
+.rail button {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--caramel);
+  background: var(--cream);
+  cursor: pointer;
+  transition: background .25s, transform .25s;
+}
+.rail button.on { background: var(--caramel); }
+.rail button[aria-current="true"] { transform: scale(1.25); }
+.rail button:hover { transform: scale(1.3); }
+
+@media (max-width: 480px) {
+  .scroll { width: 74vw; }
+  .rail { right: 6px; width: 12px; height: 120px; margin-top: -60px; }
+  .rail button { width: 12px; height: 12px; }
+}
+
 /* ---------- Footer ---------- */
 .footer {
   padding: 40px 20px 56px;
   text-align: center;
-  border-top: 1px solid rgb(var(--caramel-rgb) / .3);
-  background: rgb(var(--peach-rgb) / .35);
+  border-top: 1px solid rgb(var(--caramel-rgb) / .2);
+  background: var(--cream);
 }
 .footer p { margin: 0; }
 .footer-name { font-family: var(--font-script); font-size: 2.2rem; }
@@ -442,4 +535,7 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .star, .dot, .hint i, .anim .seal { animation: none; }
   .polaroid { transition: none; }
+  .cta { transition: none; }
+  .cta i { animation: none; }
+  .rail button { transition: none; }
 }
